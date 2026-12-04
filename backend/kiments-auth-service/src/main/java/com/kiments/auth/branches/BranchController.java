@@ -45,6 +45,21 @@ public class BranchController {
     return service.list(name, code, type, city, sunatCode, enabled, page, size);
   }
 
+  @GetMapping("/directory")
+  @PreAuthorize("isAuthenticated()")
+  public BranchDtos.PageResponse<BranchDtos.DirectoryItem> directory(
+      @RequestParam(required = false) UUID branchId,
+      @RequestParam(required = false) @Size(max = 100) String name,
+      @RequestParam(required = false)
+          @Pattern(regexp = "[A-Z0-9_-]{0,20}")
+          String code,
+      @RequestParam(required = false) BranchType type,
+      @RequestParam(required = false) Boolean enabled,
+      @RequestParam(defaultValue = "0") @Min(0) int page,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    return service.directory(branchId, name, code, type, enabled, page, size);
+  }
+
   @GetMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN') and hasAuthority('BRANCH_READ')")
   public BranchDtos.Response get(@PathVariable UUID id) {

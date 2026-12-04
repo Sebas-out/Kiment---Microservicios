@@ -20,4 +20,15 @@ public class BranchMapper {
         b.getCreatedAt(),
         b.getUpdatedAt());
   }
+
+  public BranchDtos.DirectoryItem toDirectoryItem(Branch b) {
+    return new BranchDtos.DirectoryItem(
+        b.getId(),
+        b.getCode(),
+        b.getName(),
+        b.getBranchType(),
+        b.getCity(),
+        b.getSunatCode(),
+        b.isEnabled());
+  }
 }

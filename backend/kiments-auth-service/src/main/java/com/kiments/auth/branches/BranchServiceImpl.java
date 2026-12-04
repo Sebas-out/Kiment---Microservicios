@@ -110,6 +110,74 @@ public class BranchServiceImpl implements BranchService {
   }
 
   @Override
+  public BranchDtos.PageResponse<BranchDtos.DirectoryItem> directory(
+      UUID requestedBranchId,
+      String name,
+      String code,
+      BranchType type,
+      Boolean enabled,
+      int page,
+      int size) {
+    if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE)
+      throw new IllegalArgumentException("Parámetros de paginación inválidos");
+
+    var user = current.require();
+    boolean isAdmin = "ADMIN".equals(user.getRole().getCode());
+    if (isAdmin) {
+      current.requireAdmin("BRANCH_READ");
+    } else {
+      UUID assignedBranchId = user.getBranchId();
+      if (requestedBranchId != null
+          && (assignedBranchId == null || !requestedBranchId.equals(assignedBranchId))) {
+        throw ApiException.forbidden();
+      }
+      if (assignedBranchId == null) {
+        return new BranchDtos.PageResponse<>(List.of(), page, size, 0L, 0);
+      }
+    }
+
+    var result =
+        branches.findAll(
+            (root, query, cb) -> {
+              List<Predicate> conditions = new ArrayList<>();
+              if (!isAdmin) {
+                conditions.add(cb.equal(root.get("id"), user.getBranchId()));
+                conditions.add(cb.isTrue(root.get("enabled")));
+                if (Boolean.FALSE.equals(enabled)) {
+                  conditions.add(cb.disjunction());
+                }
+              } else {
+                if (requestedBranchId != null) {
+                  conditions.add(cb.equal(root.get("id"), requestedBranchId));
+                }
+                if (enabled != null) {
+                  conditions.add(cb.equal(root.get("enabled"), enabled));
+                }
+              }
+              if (name != null && !name.isBlank()) {
+                String pattern = "%" + escape(name.trim().toLowerCase(Locale.ROOT)) + "%";
+                conditions.add(cb.like(cb.lower(root.get("name")), pattern, '\\'));
+              }
+              if (code != null && !code.isBlank()) {
+                conditions.add(
+                    cb.equal(cb.lower(root.get("code")), code.trim().toLowerCase(Locale.ROOT)));
+              }
+              if (type != null) {
+                conditions.add(cb.equal(root.get("branchType"), type));
+              }
+              return cb.and(conditions.toArray(Predicate[]::new));
+            },
+            PageRequest.of(page, size, Sort.by("name").ascending().and(Sort.by("id"))));
+
+    return new BranchDtos.PageResponse<>(
+        result.map(mapper::toDirectoryItem).getContent(),
+        page,
+        size,
+        result.getTotalElements(),
+        result.getTotalPages());
+  }
+
+  @Override
   @Transactional
   public BranchDtos.Response update(UUID id, BranchDtos.Update r) {
     lock.acquire();

@@ -18,6 +18,15 @@ public interface BranchService {
       int page,
       int size);
 
+  BranchDtos.PageResponse<BranchDtos.DirectoryItem> directory(
+      UUID requestedBranchId,
+      String name,
+      String code,
+      BranchType type,
+      Boolean enabled,
+      int page,
+      int size);
+
   BranchDtos.Response update(UUID id, BranchDtos.Update request);
 
   BranchDtos.Response changeStatus(UUID id, boolean enabled);

@@ -84,6 +84,15 @@ public final class BranchDtos {
       Instant createdAt,
       Instant updatedAt) {}
 
+  public record DirectoryItem(
+      UUID id,
+      String code,
+      String name,
+      BranchType branchType,
+      String city,
+      String sunatCode,
+      boolean enabled) {}
+
   public record PageResponse<T>(
       List<T> content, int page, int size, long totalElements, int totalPages) {}
 }
