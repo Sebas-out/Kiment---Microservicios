@@ -1,0 +1,85 @@
+name: Publicar Frontend en ACR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: kiments-frontend-image
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar Frontend
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ACR_NAME: ${{ vars.ACR_NAME }}
+      IMAGE_NAME: kiments-frontend
+      BUILD_CONTEXT: frontend
+
+    steps:
+      - name: Obtener el codigo de main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Comprobar la configuracion
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ACR_NAME:?Falta la variable ACR_NAME en GitHub}"
+          test -f "$BUILD_CONTEXT/deploy/Dockerfile"
+
+      - name: Preparar Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Iniciar sesion en Azure con OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_D13F4267B6D74B03B26C53FE92C3E115 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_BF4D988F5DAF436BB949696B87CD1B0B }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_7A4BD622393745D1A68FDF76166D6881 }}
+
+      - name: Preparar el registro y la etiqueta
+        id: imagen
+        shell: bash
+        run: |
+          set -euo pipefail
+          registry="$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)"
+          : "${registry:?Azure no devolvio el servidor del registro}"
+          tag="${GITHUB_SHA:0:7}"
+          printf 'uri=%s/%s:%s\n' "$registry" "$IMAGE_NAME" "$tag" >> "$GITHUB_OUTPUT"
+          az acr login --name "$ACR_NAME"
+
+      - name: Construir y publicar la imagen
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          file: frontend/deploy/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.imagen.outputs.uri }}
+          cache-from: type=gha,scope=kiments-frontend-linux-amd64
+          cache-to: type=gha,mode=max,scope=kiments-frontend-linux-amd64,ignore-error=true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Mostrar la imagen publicada
+        shell: bash
+        env:
+          SERVICE_NAME: Frontend
+          IMAGE_URI: ${{ steps.imagen.outputs.uri }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          printf 'Imagen publicada: %s\nDigest: %s\n' "$IMAGE_URI" "$IMAGE_DIGEST"
+          printf '### %s\n\n- Imagen: `%s`\n- Digest: `%s`\n\nLa imagen esta publicada. La aplicacion y sus variables se configuran por separado en Azure Container Apps.\n' \
+            "$SERVICE_NAME" "$IMAGE_URI" "$IMAGE_DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
