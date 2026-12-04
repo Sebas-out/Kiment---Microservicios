@@ -1,0 +1,12 @@
+#!/bin/sh
+set -euf
+native_path() { printf %s\\n "$1"; }
+scriptDir="$(dirname "$0")"
+scriptName="$(basename "$0")"
+distributionUrl=$(grep '^distributionUrl=' "$scriptDir/.mvn/wrapper/maven-wrapper.properties" | cut -d'=' -f2-)
+distributionUrlName="${distributionUrl##*/}"
+distributionUrlNameMain="${distributionUrlName%.*}"
+distributionUrlNameMain="${distributionUrlNameMain%-bin}"
+MAVEN_USER_HOME="${MAVEN_USER_HOME:-${HOME}/.m2}"
+MAVEN_HOME="${MAVEN_USER_HOME}/wrapper/dists/${distributionUrlNameMain-}/$(printf '%s' "$distributionUrl" | sha256sum | cut -d' ' -f1 2>/dev/null || echo 03d7e36a140982eea48e22c1dcac01d8862b2550b2939e09a0809bbc5182a5bc)"
+exec "$MAVEN_HOME/bin/mvn" "$@"
