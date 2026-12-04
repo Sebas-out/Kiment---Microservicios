@@ -1,0 +1,17 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.env
+storage/
+logs/
+*.pfx
+*.p12
+*.log
+
+.env.*
+!.env.example
+backups/
+*.pem
+*.key
+*.jks

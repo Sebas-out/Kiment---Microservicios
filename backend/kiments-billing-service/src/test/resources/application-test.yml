@@ -1,0 +1,44 @@
+server:
+  port: -1
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:kiments_billing_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;INIT=CREATE SCHEMA IF NOT EXISTS billing
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        default_schema: ""
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8080/api/v1/auth/jwks
+
+app:
+  auth:
+    issuer: http://localhost:8080
+    audience: kiments-api,kiments-auth
+    me-uri: http://localhost:8080/api/v1/auth/me
+    validate-session-remotely: false
+  ms03:
+    base-uri: http://localhost:8083
+    callback-enabled: false
+    service-token: test-internal-token
+  crypto:
+    # Clave de prueba exclusiva de tests (32 bytes en Base64)
+    master-key-base64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    key-id: test-v1
+  storage:
+    base-dir: target/test-storage
+  sunat:
+    production-deployment-allowed: false
+  worker:
+    enabled: false

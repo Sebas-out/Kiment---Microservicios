@@ -1,0 +1,120 @@
+server:
+  port: ${PORT:8084}
+  shutdown: graceful
+  forward-headers-strategy: none
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: kiments-billing-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 8MB
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:kiments_db}?currentSchema=${DB_SCHEMA:billing}
+    username: ${DB_USER:kiments_billing}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: KimentsBillingHikariPool
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: ${DB_POOL_MIN:2}
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      connection-timeout: 10000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: billing
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    schemas: billing
+    default-schema: billing
+    table: flyway_schema_history
+    baseline-on-migrate: false
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8080/api/v1/auth/jwks}
+
+app:
+  auth:
+    issuer: ${AUTH_ISSUER:http://localhost:8080}
+    audience: ${AUTH_AUDIENCE:kiments-api,kiments-auth}
+    me-uri: ${AUTH_ME_URI:http://localhost:8080/api/v1/auth/me}
+    validate-session-remotely: ${AUTH_VALIDATE_SESSION_REMOTELY:false}
+    connect-timeout-ms: ${AUTH_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${AUTH_READ_TIMEOUT_MS:5000}
+  ms03:
+    base-uri: ${MS03_BASE_URI:http://localhost:8083}
+    callback-enabled: ${MS03_CALLBACK_ENABLED:true}
+    service-token: ${INTERNAL_SERVICE_TOKEN:}
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+  crypto:
+    master-key-base64: ${BILLING_CRYPTO_MASTER_KEY:}
+    key-id: ${BILLING_CRYPTO_KEY_ID:v1}
+  storage:
+    base-dir: ${STORAGE_BASE_DIR:./storage/billing}
+    max-logo-size-bytes: 1572864
+    max-certificate-size-bytes: 5242880
+  sunat:
+    production-deployment-allowed: ${SUNAT_PRODUCTION_DEPLOYMENT_ALLOWED:false}
+    beta-bill-url: https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService
+    prod-bill-url: https://e-factura.sunat.gob.pe/ol-ti-itcpfegem/billService
+    prod-consult-url: https://e-factura.sunat.gob.pe/ol-it-wsconscpegem/billConsultService
+    connect-timeout-ms: ${SUNAT_CONNECT_TIMEOUT_MS:10000}
+    read-timeout-ms: ${SUNAT_READ_TIMEOUT_MS:30000}
+    boleta-minimum-dni-threshold: 700.00
+    void-deadline-days: 7
+    summary-deadline-days: 7
+  worker:
+    enabled: ${BILLING_WORKER_ENABLED:true}
+    poll-delay-ms: ${BILLING_WORKER_POLL_DELAY_MS:5000}
+    lock-duration-seconds: ${BILLING_WORKER_LOCK_DURATION_SECONDS:120}
+    max-attempts: 6
+    initial-retry-delays-seconds: ${BILLING_RETRY_DELAYS:60,300,900}
+    spaced-retry-delay-seconds: ${BILLING_SPACED_RETRY_SECONDS:3600}
+    max-recovery-hours: ${BILLING_MAX_RECOVERY_HOURS:168}
+    jitter-max-seconds: 15
+    circuit-failure-threshold: 5
+    circuit-open-seconds: 300
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000}
+
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${OPENAPI_ENABLED:true}
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
