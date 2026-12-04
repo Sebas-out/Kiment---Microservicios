@@ -2,6 +2,8 @@ package com.kiments.cataloginventory.shared.idempotency;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kiments.cataloginventory.exception.ApiException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -19,12 +21,14 @@ import java.util.function.Supplier;
 @Service
 public class IdempotencyService {
 
+    private static final Logger log = LoggerFactory.getLogger(IdempotencyService.class);
+
     private final IdempotencyRepository repository;
     private final ObjectMapper objectMapper;
 
     public IdempotencyService(IdempotencyRepository repository, ObjectMapper objectMapper) {
         this.repository = repository;
-        this.objectMapper = objectMapper;
+        this.objectMapper = objectMapper.copy().findAndRegisterModules();
     }
 
     public static String computeHash(String payload) {
@@ -34,6 +38,62 @@ public class IdempotencyService {
             return HexFormat.of().formatHex(hash);
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 no disponible", e);
+        }
+    }
+
+    public String hashPayload(Object requestObject) {
+        try {
+            return computeHash(objectMapper.writeValueAsString(requestObject));
+        } catch (Exception e) {
+            return computeHash(String.valueOf(requestObject));
+        }
+    }
+
+    public <T> Optional<T> findExistingResponse(String idempotencyKey, String endpoint, String currentHash, Class<T> responseClass) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return Optional.empty();
+        }
+
+        Optional<IdempotencyRecord> existing = repository.findByIdempotencyKeyAndEndpoint(idempotencyKey.trim(), endpoint);
+        if (existing.isEmpty()) {
+            return Optional.empty();
+        }
+
+        IdempotencyRecord record = existing.get();
+        if (!record.getRequestHash().equals(currentHash)) {
+            throw new ApiException(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT",
+                    "Se envió la misma Idempotency-Key con un contenido de petición diferente");
+        }
+
+        try {
+            return Optional.of(objectMapper.readValue(record.getResponseBody(), responseClass));
+        } catch (Exception e) {
+            log.error("Error al deserializar respuesta idempotente almacenada: {}", e.getMessage());
+            throw new RuntimeException("Error al deserializar respuesta idempotente almacenada", e);
+        }
+    }
+
+    public void recordInCurrentTransaction(String idempotencyKey, UUID actorUserId, String endpoint,
+                                           String requestHash, int statusCode, Object response) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return;
+        }
+
+        try {
+            String resultJson = objectMapper.writeValueAsString(response);
+            IdempotencyRecord record = new IdempotencyRecord(
+                    UUID.randomUUID(),
+                    idempotencyKey.trim(),
+                    actorUserId,
+                    endpoint,
+                    requestHash,
+                    statusCode,
+                    resultJson,
+                    Instant.now()
+            );
+            repository.save(record);
+        } catch (Exception e) {
+            log.warn("No se pudo registrar la clave de idempotencia en la transacción actual: {}", e.getMessage());
         }
     }
 

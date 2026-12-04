@@ -103,6 +103,8 @@ public class ProductServiceImpl implements ProductService {
                 request.enabled() != null ? request.enabled() : true
         );
 
+        product.recordCreation(user.userId());
+
         // Validar unicidad de combinaciones (color, talla) en la misma solicitud
         Set<String> combinationKeys = new HashSet<>();
         for (var vReq : request.variants()) {
@@ -172,6 +174,7 @@ public class ProductServiceImpl implements ProductService {
                     true
             );
             product.addVariant(variant);
+            product.markModified();
             variants.add(variant);
 
             if (vReq.initialStock() != null) {
@@ -311,6 +314,7 @@ public class ProductServiceImpl implements ProductService {
                 true
         );
         product.addVariant(variant);
+        product.markModified();
         ProductVariant savedVariant = variantRepository.save(variant);
 
         // Si se envió stock inicial para la nueva variante
@@ -374,6 +378,7 @@ public class ProductServiceImpl implements ProductService {
         }
 
         variant.updateDetails(request.price(), request.wholesalePrice(), request.barcode());
+        variant.getProduct().markModified();
         if (request.enabled() != null) {
             variant.setEnabled(request.enabled());
         }
@@ -387,6 +392,7 @@ public class ProductServiceImpl implements ProductService {
         ProductVariant variant = variantRepository.findById(variantId).orElseThrow(() ->
                 new ApiException(HttpStatus.NOT_FOUND, "VARIANT_NOT_FOUND", "Variante no encontrada con id: " + variantId));
         variant.setEnabled(enabled);
+        variant.getProduct().markModified();
         return mapToVariantResponse(variant, null);
     }
 
@@ -540,7 +546,9 @@ public class ProductServiceImpl implements ProductService {
                 imageDtos,
                 product.getCreatedAt(),
                 product.getUpdatedAt(),
-                product.getVersion()
+                product.getVersion(),
+                product.getCreatedBy(),
+                product.getUpdatedBy()
         );
     }
 

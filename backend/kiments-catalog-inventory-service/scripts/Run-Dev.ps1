@@ -63,7 +63,7 @@ if (-not $DbPassword) {
     if ($env:DB_PASSWORD) {
         $DbPassword = $env:DB_PASSWORD
     } else {
-        $DbPassword = 'cordex2026'
+        $DbPassword = Read-Host "Contraseña de PostgreSQL para kiments_catalog"
     }
 }
 

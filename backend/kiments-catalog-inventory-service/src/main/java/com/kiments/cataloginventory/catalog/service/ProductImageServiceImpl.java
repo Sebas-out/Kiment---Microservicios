@@ -111,6 +111,7 @@ public class ProductImageServiceImpl implements ProductImageService {
                 storagePort.removeImage(oldStorageKeyToDelete);
             }
 
+            product.markModified();
             return mapToDto(saved);
 
         } catch (Exception e) {
@@ -157,6 +158,7 @@ public class ProductImageServiceImpl implements ProductImageService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "IMAGE_MISMATCH", "La imagen no corresponde al producto indicado");
         }
 
+        image.getProduct().markModified();
         String storageKey = image.getStorageKey();
         imageRepository.delete(image);
         imageRepository.flush();
@@ -184,6 +186,7 @@ public class ProductImageServiceImpl implements ProductImageService {
                     .ifPresent(img -> img.setSortOrder(order));
         }
 
+        if (!images.isEmpty()) images.getFirst().getProduct().markModified();
         return images.stream().map(this::mapToDto).toList();
     }
 
