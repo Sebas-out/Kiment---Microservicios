@@ -13,3 +13,6 @@ secrets/
 
 # Respaldos de bases de datos
 /backups/
+
+*.p12
+*.pfx
