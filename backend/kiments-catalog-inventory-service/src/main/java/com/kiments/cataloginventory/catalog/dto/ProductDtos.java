@@ -134,7 +134,9 @@ public final class ProductDtos {
             List<ImageResponse> images,
             Instant createdAt,
             Instant updatedAt,
-            Long version
+            Long version,
+            String createdBy,
+            String updatedBy
     ) {}
 
     public record VariantResponse(

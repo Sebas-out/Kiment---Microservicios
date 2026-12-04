@@ -71,8 +71,9 @@ public class InventoryReportServiceImpl implements InventoryReportService {
     public byte[] exportStockExcel(UUID requestedBranchId, String query, boolean availableOnly, CurrentUser user) {
         UUID branchScope = user.isAdmin() ? requestedBranchId : user.branchId();
 
-        Page<StockBalance> pageResult = balanceRepository.searchStockBalances(
-                branchScope, query, availableOnly,
+        String pattern = query == null || query.isBlank() ? null : "%" + query.trim().toLowerCase(java.util.Locale.ROOT) + "%";
+        Page<StockBalance> pageResult = balanceRepository.searchExportStockBalances(
+                branchScope, pattern, availableOnly,
                 PageRequest.of(0, ExcelExportService.MAX_EXPORT_ROWS, Sort.by("variant.product.name").ascending())
         );
 

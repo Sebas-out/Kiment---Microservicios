@@ -8,6 +8,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "products", schema = "catalog_inventory")
+@EntityListeners(ProductAuditListener.class)
 public class Product {
 
     @Id
@@ -32,11 +33,17 @@ public class Product {
     @Column(name = "auto_barcode", nullable = false)
     private boolean autoBarcode = false;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Column(name = "created_by", nullable = false, updatable = false, length = 100)
+    private String createdBy;
+
+    @Column(name = "updated_by", nullable = false, length = 100)
+    private String updatedBy;
 
     @Version
     @Column(nullable = false)
@@ -67,12 +74,12 @@ public class Product {
         if (category != null) this.category = category;
         if (name != null) this.name = name.trim();
         if (description != null) this.description = description.trim();
-        this.updatedAt = Instant.now();
+        markModified();
     }
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-        this.updatedAt = Instant.now();
+        markModified();
     }
 
     public void addVariant(ProductVariant variant) {
@@ -84,6 +91,29 @@ public class Product {
         images.add(image);
         image.setProduct(this);
     }
+
+    /** Actor comes from the authenticated backend context, never from an input DTO. */
+    public void recordCreation(UUID actor) {
+        if (createdBy == null && actor != null) {
+            createdBy = actor.toString();
+            updatedBy = createdBy;
+        }
+    }
+
+    void initializeAudit() {
+        if (createdAt == null) createdAt = Instant.now();
+        if (updatedAt == null) updatedAt = createdAt;
+        if (createdBy == null) createdBy = ProductAuditListener.actor();
+        if (updatedBy == null || "SYSTEM".equals(updatedBy)) updatedBy = createdBy;
+    }
+
+    public void markModified() {
+        updatedAt = Instant.now();
+        updatedBy = ProductAuditListener.actor();
+    }
+
+    public String getCreatedBy() { return createdBy; }
+    public String getUpdatedBy() { return updatedBy; }
 
     public UUID getId() { return id; }
     public Category getCategory() { return category; }

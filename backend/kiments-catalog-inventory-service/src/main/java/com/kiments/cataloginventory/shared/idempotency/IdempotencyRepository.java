@@ -11,4 +11,7 @@ public interface IdempotencyRepository extends JpaRepository<IdempotencyRecord, 
 
     Optional<IdempotencyRecord> findByIdempotencyKeyAndActorUserIdAndEndpoint(
             String idempotencyKey, UUID actorUserId, String endpoint);
+
+    Optional<IdempotencyRecord> findByIdempotencyKeyAndEndpoint(
+            String idempotencyKey, String endpoint);
 }

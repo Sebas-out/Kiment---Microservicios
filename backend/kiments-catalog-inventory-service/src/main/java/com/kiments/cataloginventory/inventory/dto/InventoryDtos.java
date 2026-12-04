@@ -118,4 +118,63 @@ public final class InventoryDtos {
             long variantsOutOfStock,
             long totalQuantity
     ) {}
+
+    // --- CONTRATO DE INTEGRACIÓN CON VENTAS (MS-03) ---
+
+    public record SaleStockItem(
+            @NotNull(message = "El id de variante es obligatorio")
+            UUID variantId,
+
+            @Min(value = 1, message = "La cantidad debe ser mayor a 0")
+            int quantity
+    ) {}
+
+    public record SaleStockDeductionRequest(
+            @NotNull(message = "El id de venta es obligatorio")
+            UUID saleId,
+
+            @NotNull(message = "La sucursal es obligatoria")
+            UUID branchId,
+
+            String referenceCode,
+            String reason,
+
+            @NotEmpty(message = "Debe incluir al menos un ítem a descontar")
+            List<@Valid SaleStockItem> items
+    ) {}
+
+    public record SaleStockDeductionResponse(
+            UUID operationId,
+            UUID saleId,
+            String status,
+            Instant processedAt
+    ) {}
+
+    public record SaleStockReturnRequest(
+            @NotNull(message = "El id de venta es obligatorio")
+            UUID saleId,
+
+            @NotNull(message = "La sucursal es obligatoria")
+            UUID branchId,
+
+            String referenceCode,
+            String reason,
+
+            @NotEmpty(message = "Debe incluir al menos un ítem a devolver")
+            List<@Valid SaleStockItem> items
+    ) {}
+
+    public record SaleStockReturnResponse(
+            UUID operationId,
+            UUID saleId,
+            String status,
+            Instant processedAt
+    ) {}
+
+    public record SaleOperationStatusResponse(
+            UUID operationId,
+            UUID saleId,
+            String status,
+            Instant processedAt
+    ) {}
 }
