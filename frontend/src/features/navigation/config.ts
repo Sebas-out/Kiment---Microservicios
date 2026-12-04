@@ -1,14 +1,14 @@
 import {
   LayoutDashboard, ShoppingCart, FileText, UsersRound, History, FileClock, Files,
   Package, Layers3, Tag, Palette, Boxes, ArrowLeftRight, ChartNoAxesCombined,
-  Users, Building2, Settings2, CreditCard, CircleUserRound, type LucideIcon,
+  ListOrdered, Users, Building2, Settings2, CreditCard, CircleUserRound, type LucideIcon,
 } from "lucide-react";
 import { canReadUsers, type AuthProfile, type Role } from "../auth/contracts";
 
-type Permission = "SALE_CREATE" | "QUOTATION_CREATE" | "CUSTOMER_READ" | "INVOICE_READ" |
+type Permission = "SALE_READ" | "QUOTATION_READ" | "SALE_CREATE" | "QUOTATION_CREATE" | "CUSTOMER_READ" | "INVOICE_READ" |
   "PRODUCT_READ" | "CATEGORY_WRITE" | "VARIANT_WRITE" | "STOCK_READ" | "MOVEMENT_READ" | "REPORT_READ" | "STOCK_REPORT_READ" | "USER_READ" | "BRANCH_READ";
 export type NavigationItem = {
-  id: string; label: string; icon: LucideIcon; href?: "/dashboard" | "/usuarios" | "/sucursales" | "/mi-cuenta" | "/productos" | "/categorias" | "/tallas" | "/colores" | "/movimientos" | "/traspasos";
+  id: string; label: string; icon: LucideIcon; href?: "/reportes/clientes" | "/reportes/productos" | "/reportes/usuarios" | "/comprobantes" | "/empresa" | "/series" | "/reportes/ventas" | "/cotizaciones" | "/historial-cotizaciones" | "/historial-ventas" | "/metodos-pago" | "/clientes" | "/ventas" | "/dashboard" | "/usuarios" | "/sucursales" | "/mi-cuenta" | "/productos" | "/categorias" | "/tallas" | "/colores" | "/movimientos" | "/traspasos";
   permission?: Permission; anyPermission?: readonly Permission[]; roles?: readonly Role[];
 };
 export type NavigationGroup = { id: string; label: string; items: readonly NavigationItem[] };
@@ -18,15 +18,18 @@ export const navigation: readonly NavigationGroup[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   ] },
   { id: "operaciones", label: "Operaciones", items: [
-    { id: "ventas", label: "Ventas POS", icon: ShoppingCart, permission: "SALE_CREATE" },
-    { id: "cotizaciones", label: "Cotizaciones", icon: FileText, permission: "QUOTATION_CREATE" },
-    { id: "clientes", label: "Clientes", icon: UsersRound, permission: "CUSTOMER_READ" },
-    // No read-history authority is defined by this backend yet. Remain disabled.
-    { id: "historial-ventas", label: "Historial de ventas", icon: History },
-    { id: "historial-cotizaciones", label: "Historial de cotizaciones", icon: FileClock },
+    { id: "ventas", label: "Ventas POS", icon: ShoppingCart, href: "/ventas", permission: "SALE_CREATE" },
+    { id: "cotizaciones", label: "Cotizaciones", icon: FileText, href: "/cotizaciones", permission: "QUOTATION_CREATE" },
+    { id: "clientes", label: "Clientes", icon: UsersRound, href: "/clientes", permission: "CUSTOMER_READ" },
+  ] },
+  { id: "historial", label: "Historial", items: [
+    { id: "historial-ventas", label: "Historial de ventas", icon: History, href: "/historial-ventas", anyPermission: ["SALE_READ", "SALE_CREATE"] },
+    { id: "historial-cotizaciones", label: "Historial de cotizaciones", icon: FileClock, href: "/historial-cotizaciones", anyPermission: ["QUOTATION_READ", "QUOTATION_CREATE"] },
   ] },
   { id: "facturacion", label: "Facturación", items: [
-    { id: "comprobantes", label: "Comprobantes", icon: Files, permission: "INVOICE_READ" },
+    { id: "comprobantes", label: "Comprobantes", href: "/comprobantes", icon: Files, permission: "INVOICE_READ" },
+    { id: "nota-credito", label: "Nota de crédito", icon: FileText, roles: ["ADMIN"] },
+    { id: "series", label: "Series", icon: ListOrdered, href: "/series", roles: ["ADMIN"] },
   ] },
   { id: "catalogo", label: "Catálogo", items: [
     { id: "productos", label: "Productos", icon: Package, href: "/productos", permission: "PRODUCT_READ" },
@@ -39,22 +42,26 @@ export const navigation: readonly NavigationGroup[] = [
     { id: "traspasos", label: "Traspasos", icon: ArrowLeftRight, href: "/traspasos", permission: "STOCK_READ" },
   ] },
   { id: "reportes", label: "Reportes", items: [
-    { id: "reportes", label: "Reportes", icon: ChartNoAxesCombined, anyPermission: ["REPORT_READ", "STOCK_REPORT_READ"] },
+    { id: "reportes", label: "Ventas", icon: ChartNoAxesCombined, href: "/reportes/ventas", permission: "REPORT_READ" },
+    { id: "reporte-productos", label: "Productos", icon: Package, href: "/reportes/productos", permission: "REPORT_READ" },
+    { id: "reporte-clientes", label: "Clientes", icon: UsersRound, href: "/reportes/clientes", permission: "REPORT_READ" },
+    { id: "reporte-usuarios", label: "Usuarios", icon: UsersRound, href: "/reportes/usuarios", permission: "REPORT_READ" },
   ] },
   { id: "administracion", label: "Administración", items: [
     { id: "usuarios", label: "Usuarios", icon: Users, href: "/usuarios", permission: "USER_READ", roles: ["ADMIN"] },
     { id: "sucursales", label: "Sucursales", icon: Building2, href: "/sucursales", permission: "BRANCH_READ", roles: ["ADMIN"] },
   ] },
   { id: "configuracion", label: "Configuración", items: [
-    { id: "empresa", label: "Empresa", icon: Settings2, roles: ["ADMIN"] },
-    { id: "metodos-pago", label: "Métodos de pago", icon: CreditCard, roles: ["ADMIN"] },
+    { id: "empresa", label: "Empresa", icon: Settings2, href: "/empresa", roles: ["ADMIN"] },
+    { id: "metodos-pago", label: "Métodos de pago", icon: CreditCard, href: "/metodos-pago", roles: ["ADMIN"] },
     { id: "mi-cuenta", label: "Mi cuenta", icon: CircleUserRound, href: "/mi-cuenta" },
   ] },
 ];
 
 export function navigationFor(profile: AuthProfile): NavigationGroup[] {
   if (!profile.user.enabled) return [];
-  return navigation.map(group => ({ ...group, items: group.items.filter(item => {
+  const warehouse = profile.user.role !== "VENTAS" || ["PRODUCT_WRITE", "STOCK_ADJUST", "MOVEMENT_READ", "CATEGORY_WRITE", "VARIANT_WRITE"].some(p => profile.permissions.includes(p));
+  return navigation.filter(group => warehouse || !["catalogo", "inventario"].includes(group.id)).map(group => ({ ...group, items: group.items.filter(item => {
     if (item.href === "/usuarios") return canReadUsers(profile);
     return (!item.roles || item.roles.includes(profile.user.role)) &&
       (!item.permission || profile.permissions.includes(item.permission)) &&

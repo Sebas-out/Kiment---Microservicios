@@ -4,6 +4,7 @@ import { Pagination } from "@/components/admin/pagination";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import {useRouter} from "next/navigation";
 import { createPortal } from "react-dom";
 import { Grid2X2, List, Shirt, CheckCircle2, Barcode, Pencil, Trash2, FileSpreadsheet, ChartNoAxesColumn, Store, Warehouse, Package, Palette, Plus, Ruler, Search, X } from "lucide-react";
 import { AttributeDrawer, defaultColors, Swatch, type AttributeKind } from "./attribute-drawer";
@@ -12,10 +13,11 @@ import { useCatalogBranches } from "./use-catalog-branches";
 
 import { CategoryPicker } from "./category-picker";
 import { MediaDrawer, type ColorImages } from "./media-drawer";
+import {productImageBlob} from "./image-upload";
 
 
 
-import { AnalyticsDialog, BarcodeDialog, ProductDialog, exportProducts } from "./product-reports";
+import { BarcodeDialog, ProductDialog, exportProducts } from "./product-reports";
 
 import { allRecords, catalogRequest, mapProduct, imageUrl, type AttributeRecord, type RemoteProduct, type RemoteImage } from "./catalog-api";
 
@@ -25,12 +27,13 @@ const keyOf = (color: string, size: string) => JSON.stringify([color, size]);
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 
 
-export function Products({ accountId, editable, canReadBranches, assignedBranchId, canReport }: { canReport: boolean; assignedBranchId?: string | null; accountId: string; editable: boolean; canReadBranches: boolean }) {
+export function Products({ accountId, editable, canReadBranches, assignedBranchId, canReport, canAnalytics }: { canAnalytics:boolean; canReport: boolean; assignedBranchId?: string | null; accountId: string; editable: boolean; canReadBranches: boolean }) {
+  const router=useRouter();
   const [records, setRecords] = useState<Product[] | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [listingPage, setListingPage] = useState(1);
-  const [report, setReport] = useState<"barcode" | "analytics">();
+  const [report, setReport] = useState<"barcode">();
   const [barcodeSku, setBarcodeSku] = useState("");
   const [pendingDelete, setPendingDelete] = useState<{ product: Product; variant?: Variant }>();
   const [mode, setMode] = useState<"global" | "variants">("global");
@@ -109,7 +112,7 @@ export function Products({ accountId, editable, canReadBranches, assignedBranchI
             if (image) ordered.push(image.id);
             continue;
           }
-          const blob = await (await fetch(value)).blob();
+          const blob = productImageBlob(value);
           const form = new FormData();
           form.set("file", blob, "product." + (blob.type.split("/")[1] || "png"));
           const image = await catalogRequest<RemoteImage>("products/" + saved.id + "/images" + (group.colorId ? "?colorId=" + group.colorId : ""), "POST", form);
@@ -210,7 +213,7 @@ export function Products({ accountId, editable, canReadBranches, assignedBranchI
       <div className="kp-chips kp-product-tools">
         <button className="kp-tool-barcode" type="button" onClick={() => { setBarcodeSku(""); setReport("barcode"); }}><Barcode size={16} /> Código de barras</button>
         {canReport && <button className="kp-tool-excel" type="button" disabled={!rows.length} onClick={() => { void exportProducts(branchId, query, available).catch(error => setError(error.message)); }}><FileSpreadsheet size={16} /> Reporte Excel</button>}
-        {canReport && <button className="kp-tool-analytics" type="button" onClick={() => setReport("analytics")}><ChartNoAxesColumn size={16} /> Reporte analítico</button>}
+        {canAnalytics && <button className="kp-tool-analytics" type="button" onClick={() => router.push("/reportes/productos")}><ChartNoAxesColumn size={16} /> Reporte analítico</button>}
       {editable && <button className="kp-primary" disabled={!records} type="button" onClick={() => open({ id: crypto.randomUUID(), name: "", category: "", description: "", image: "", variants: [] })}><Plus size={17} /> Nuevo producto</button>}
       </div>
     </div>
@@ -257,7 +260,6 @@ export function Products({ accountId, editable, canReadBranches, assignedBranchI
     {records && <Pagination total={cards.length} label={mode === "global" ? "productos" : "variantes"} page={currentPage} pages={pageCount} onChange={setListingPage} />}
     <p className="kp-muted">Catálogo</p>
     {report === "barcode" && <BarcodeDialog rows={barcodeSku ? rows.filter(row => row.sku === barcodeSku) : rows} onClose={() => setReport(undefined)} />}
-    {report === "analytics" && <AnalyticsDialog branchId={branchId} rows={rows} branches={visibleBranches} products={new Set(cards.map(card => card.product.id)).size} onClose={() => setReport(undefined)} />}
     {pendingDelete && <ProductDialog title={pendingDelete.variant ? "Eliminar variante" : "Eliminar producto"} onClose={() => setPendingDelete(undefined)}>
       <p>¿Eliminar {pendingDelete.variant?.sku ?? pendingDelete.product.name} del catálogo?</p>
       {error && <p role="alert">{error}</p>}

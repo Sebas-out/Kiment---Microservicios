@@ -13,10 +13,13 @@
     "test:users": "node tests/users-integration.mjs",
     "test:branches": "node tests/branches-integration.mjs",
     "test:account": "node tests/account-integration.mjs",
-    "test:fixture": "node tests/management-fixture.mjs --serve"
+    "test:fixture": "node tests/management-fixture.mjs --serve",
+    "demo": "node scripts/demo-server.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "latest",
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
     "lucide-react": "latest",
     "next": "16.4.3",
     "react": "19.3.1",

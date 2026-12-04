@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {prepareProductImage} from "./image-upload";
 import { Image as ImageIcon, Plus, X } from "lucide-react";
 import { Swatch, type Attribute } from "./attribute-drawer";
 
@@ -41,22 +42,9 @@ export function MediaDrawer({ image, galleries, colors, onClose, onSave }: {
 
   async function upload(file: File, color: string | null, position: number) {
     setError("");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024) {
-      setError("Selecciona un JPG, PNG o WebP de hasta 5 MB.");
-      return;
-    }
     setBusy(true);
-    try {
-      const bitmap = await createImageBitmap(file);
-      bitmap.close();
-      const data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
-      setPhoto(color, position, data);
-    } catch { setError("No se pudo abrir la imagen."); }
+    try { setPhoto(color, position, await prepareProductImage(file)); }
+    catch (failure) { setError(failure instanceof Error?failure.message:"No se pudo abrir la imagen."); }
     finally { setBusy(false); }
   }
 
@@ -83,7 +71,7 @@ export function MediaDrawer({ image, galleries, colors, onClose, onSave }: {
     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
     <header className="kp-drawer-header">
       <div><h2 id="kp-media-title"><ImageIcon size={20} aria-hidden="true" /> Multimedia</h2>
-        <p className="kp-muted">Opcional: sube una imagen global del producto y hasta 5 imágenes por color.</p></div>
+        <p className="kp-muted">JPG, PNG o WebP hasta 20 MB; se optimizan automáticamente. Una foto principal y hasta 5 por color.</p></div>
       <button type="button" aria-label="Cerrar multimedia" disabled={busy} onClick={onClose}><X size={17} /></button>
     </header>
     <div className="kp-drawer-body kp-media-body" aria-busy={busy}>
@@ -102,7 +90,7 @@ export function MediaDrawer({ image, galleries, colors, onClose, onSave }: {
       {!colors.length && <p className="kp-muted">Selecciona colores en el editor para añadir imágenes por color.</p>}
       {error && <p role="alert" className="kp-media-error">{error}</p>}
     </div>
-    <footer className="kp-drawer-footer"><button type="button" className="kp-primary" disabled={!dirty || busy}
-      onClick={() => onSave(globalPhoto, photos)}>{busy ? "Cargando imagen…" : "Guardar cambios"}</button></footer>
+    <footer className="kp-drawer-footer"><small>Después pulsa Guardar producto para conservar las fotos.</small><button type="button" className="kp-primary" disabled={!dirty || busy}
+      onClick={() => onSave(globalPhoto, photos)}>{busy ? "Cargando imagen…" : "Usar imágenes"}</button></footer>
   </dialog>;
 }

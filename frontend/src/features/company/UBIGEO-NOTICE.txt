@@ -1,0 +1,4 @@
+Reference dataset for the frontend selectors. Not a SUNAT validation service.
+Source: https://github.com/RitchieRD/ubigeos-peru-data
+Retrieved: 2026-11-29
+License: CC0 1.0 Universal

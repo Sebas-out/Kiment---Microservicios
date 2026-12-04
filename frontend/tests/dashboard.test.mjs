@@ -6,3 +6,5 @@ test('inclusive seven and thirty day ranges cross month boundaries',()=>{assert.
 test('yesterday crosses year boundary',()=>assert.deepEqual(presetRange('yesterday','2026-01-01'),{from:'2025-12-31',to:'2025-12-31'}));
 test('invalid dates and reversed ranges are rejected',()=>{assert.equal(validRange('2026-02-30','2026-03-01'),false);assert.equal(validRange('2026-11-05','2026-11-04'),false);assert.equal(validRange('','2026-11-04'),false);assert.equal(validRange('2026-11-04','2026-11-04'),true);});
 test('Peruvian currency has explicit S/ prefix and two decimals',()=>assert.equal(formatMoney(1234.5),'S/ 1,234.50'));
+
+test("inclusive fourteen day range crosses year boundary",()=>assert.deepEqual(presetRange("fortnight","2026-01-05"),{from:"2025-12-23",to:"2026-01-05"}));

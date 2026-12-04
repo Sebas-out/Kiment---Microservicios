@@ -1,0 +1,26 @@
+"use client";
+import {useCallback,useSyncExternalStore} from "react";
+import {z} from "zod";
+const customer=z.object({id:z.string(),name:z.string(),documentType:z.enum(["DNI","RUC","CE","PASAPORTE","SIN_DOCUMENTO"]),document:z.string(),phone:z.string(),email:z.string(),address:z.string()});
+const item=z.object({sku:z.string(),name:z.string(),color:z.string(),size:z.string(),quantity:z.number().int().positive(),unitPrice:z.number().int().nonnegative()});
+const payment=z.object({method:z.string(),reference:z.string(),date:z.string(),time:z.string(),amount:z.number().int().nonnegative()});
+const schema=z.object({id:z.string(),order:z.string(),number:z.string(),doc:z.enum(["NOTA","BOLETA","FACTURA"]),status:z.enum(["EMITIDA","ANULADA","CONVERTIDA","BORRADOR"]),createdAt:z.string(),branchId:z.string(),branch:z.string(),seller:z.string(),customer,items:z.array(item),payments:z.array(payment),discount:z.number().int().nonnegative(),reason:z.string().optional(),origin:z.string().optional(),convertedTo:z.string().optional(),demo:z.boolean()});
+export type HistorySale=z.infer<typeof schema>;
+export const docNames={NOTA:"NOTA DE VENTA",BOLETA:"BOLETA",FACTURA:"FACTURA"};
+export const saleSubtotal=(sale:HistorySale)=>sale.items.reduce((n,item)=>n+item.unitPrice*item.quantity,0);
+export const saleTotal=(sale:HistorySale)=>saleSubtotal(sale)-sale.discount;
+export const peruDate=(iso:string)=>new Date(iso).toLocaleDateString("es-PE",{timeZone:"America/Lima"});
+export const peruTime=(iso:string)=>new Date(iso).toLocaleTimeString("es-PE",{timeZone:"America/Lima",hour:"2-digit",minute:"2-digit"});
+export function dayKey(iso:string){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Lima",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(iso));return ["year","month","day"].map(type=>parts.find(part=>part.type===type)?.value).join("-");}
+function demoSales():HistorySale[]{return Array.from({length:31},(_,i):HistorySale=>{const date=new Date();date.setHours(12-Math.floor(i/6),40-i%6,0,0);if(i>20)date.setDate(date.getDate()-1);const price=i%3?7500:7100;const quantity=i%4?2:1;return {id:"demo-"+(15904-i),order:"DEMO-"+(15904-i),number:(i===3?"F-DEMO-":"NV-DEMO-")+(14061-i),doc:i===3?"FACTURA":"NOTA",status:i===15?"ANULADA":"EMITIDA",createdAt:date.toISOString(),branchId:"10000000-0000-4000-8000-0000000000"+(i%5===0?"11":"10"),branch:i%5===0?"Kiments (Gamarra)":"Kiments (San Carlos)",seller:i%4===0?"Administrador DEMO":"Vendedor DEMO",customer:{id:"demo-client-"+i%6,name:i===3?"EMPRESA DEMO S.A.C.":"CLIENTE DEMO "+(i%6+1),documentType:i===3?"RUC":"SIN_DOCUMENTO",document:i===3?"20000000001":"",phone:"",email:"",address:i===3?"Dirección ficticia de demostración":""},items:[{sku:"DEMO-ESP-M-"+i,name:"ESPERANZA RAYAS",color:i%2?"AZUL":"NEGRO",size:"M",quantity,unitPrice:price}],payments:[{method:"YAPE",reference:"DEMO-OP-"+i,date:dayKey(date.toISOString()),time:"12:34",amount:price*quantity}],discount:0,demo:true};});}
+const empty:HistorySale[]=[];const cache=new Map<string,HistorySale[]>();const notices=new Map<string,string>();const eventName="kiments:sale-history";
+function read(key:string,demo:boolean){if(typeof window==="undefined")return empty;if(cache.has(key))return cache.get(key)!;try{const raw=sessionStorage.getItem(key);const parsed=raw?z.array(schema).safeParse(JSON.parse(raw)):undefined;if(parsed&&!parsed.success)throw Error();cache.set(key,parsed?.success?parsed.data:demo?demoSales():[]);}catch{cache.set(key,[]);notices.set(key,"No se pudo leer el historial local. No se sobrescribirá automáticamente.");}return cache.get(key)!;}
+function subscribe(callback:()=>void){window.addEventListener(eventName,callback);return()=>window.removeEventListener(eventName,callback);}
+// Local-only history scoped to the signed-in account. Server read authority must be defined before connecting an organization-wide sales history.
+export function useHistory(accountId:string,demo=false){const key="kiments:sales-history:v1:"+accountId;const snapshot=useCallback(()=>read(key,demo),[key,demo]);const sales=useSyncExternalStore(subscribe,snapshot,()=>empty);
+ function write(next:HistorySale[]):string|undefined{if(notices.has(key))return notices.get(key);const parsed=z.array(schema).safeParse(next);if(!parsed.success)return "Revisa los datos de la venta.";try{sessionStorage.setItem(key,JSON.stringify(parsed.data));}catch{return "No se pudo guardar el historial local.";}cache.set(key,parsed.data);window.dispatchEvent(new Event(eventName));}
+ function save(sale:HistorySale){const current=read(key,demo);return write(current.some(item=>item.id===sale.id)?current.map(item=>item.id===sale.id?sale:item):[sale,...current]);}
+ function convert(sale:HistorySale,next:HistorySale){const current=read(key,demo);if(sale.status!=="EMITIDA"||sale.doc!=="NOTA"||current.find(item=>item.id===sale.id)?.status!=="EMITIDA")return "Esta nota ya no está disponible para convertir.";return write([next,...current.map(item=>item.id===sale.id?{...item,status:"CONVERTIDA" as const,convertedTo:next.number}:item)]);}
+ function refresh(){cache.delete(key);notices.delete(key);read(key,demo);window.dispatchEvent(new Event(eventName));}
+ return {sales,save,convert,refresh,error:notices.get(key)};
+}

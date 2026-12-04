@@ -98,7 +98,8 @@ export function BarcodeDialog({ rows, onClose }: { rows: Label[]; onClose: () =>
 }
 
 export async function exportProducts(branchId = "", query = "", available = false) {
-  const params = new URLSearchParams({ query, availableOnly: String(available) });
+  const params = new URLSearchParams({ availableOnly: String(available) });
+  if (query.trim()) params.set("query", query.trim());
   if (branchId) params.set("branchId", branchId);
   const blob = await catalogRequest<Blob>("reports/inventory/export?" + params);
   const url = URL.createObjectURL(blob);

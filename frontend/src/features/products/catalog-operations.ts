@@ -13,6 +13,7 @@ const rules: [string, RegExp, string][] = [
   ["PATCH", new RegExp(`^(products|variants)/${id}/status$`), "PRODUCT_WRITE"],
   ["DELETE", new RegExp(`^products/${id}/images/${id}$`), "PRODUCT_WRITE"],
   ["GET", new RegExp(`^stock(/variants/${id})?$`), "STOCK_READ"],
+  ["GET", /^stock\/(critical|dashboard)$/, "STOCK_READ"],
   ["GET", /^stock-movements$/, "MOVEMENT_READ"],
   ["GET", new RegExp(`^stock-transfers(/${id})?$`), "STOCK_READ"],
   ["POST", /^(stock\/adjust|stock-transfers)$/, "STOCK_ADJUST"],

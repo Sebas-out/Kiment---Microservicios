@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rankUsers,userTrend} from '../src/features/reports/users/model.ts';
+const user=(id,name,amount,sales,cancellations=0,cancelledAmount=0)=>({sellerId:id,sellerName:name,amount,sales,average:sales?amount/sales:0,cancellations,cancelledAmount});
+test('ranking changes with metric, preserves duplicate names and does not mutate input',()=>{const rows=[user('b','Ana',200,1),user('a','Ana',150,3)];assert.deepEqual(rankUsers(rows,'amount').map(u=>u.sellerId),['b','a']);assert.deepEqual(rankUsers(rows,'sales').map(u=>u.sellerId),['a','b']);assert.deepEqual(rows.map(u=>u.sellerId),['b','a']);assert.deepEqual(rankUsers([user('b','B',0,0),user('a','A',0,0)],'amount').map(u=>u.sellerId),['a','b']);});
+test('daily evolution zero fills days by seller ID and selects leaders by the chosen metric',()=>{const data={from:'2026-12-01',to:'2026-12-03',users:[user('a','Ana',100,1),user('b','Ana',0,0,2,80)],daily:[{date:'2026-12-02',sellerId:'b',amount:0,sales:0,cancellations:2,cancelledAmount:80}]};const trend=userTrend(data,'cancellations');assert.equal(trend.leaders[0].sellerId,'b');assert.equal(trend.rows.length,3);assert.equal(trend.rows[0].b,0);assert.equal(trend.rows[1].b,2);assert.equal(trend.rows[1].a,0);assert.equal(trend.rows[2].b,0);});
