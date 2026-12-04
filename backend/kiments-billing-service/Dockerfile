@@ -1,9 +1,8 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM maven:3.9.11-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
+COPY pom.xml ./
 COPY src src
-RUN chmod +x mvnw && ./mvnw -B -DskipTests package
+RUN mvn -B --no-transfer-progress -DskipTests package
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
@@ -13,3 +12,4 @@ RUN mkdir -p /app/storage/billing && chown -R kiments:kiments /app
 USER kiments
 EXPOSE 8084
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
