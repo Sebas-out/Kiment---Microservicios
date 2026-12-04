@@ -1,0 +1,35 @@
+server:
+  port: -1
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:kiments_sales_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        default_schema: ""
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8080/api/v1/auth/jwks
+
+app:
+  auth:
+    issuer: https://kiments-auth-service
+    audience: kiments-api,kiments-auth
+    me-uri: http://localhost:8080/api/v1/auth/me
+    validate-session-remotely: false
+  catalog:
+    base-uri: http://localhost:8082
+  billing:
+    base-uri: http://localhost:8084
+    enabled: false

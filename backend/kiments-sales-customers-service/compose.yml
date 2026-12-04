@@ -1,0 +1,29 @@
+services:
+  sales-customers-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiments-sales-customers-service
+    ports:
+      - "${PORT:-8083}:8083"
+    environment:
+      PORT: 8083
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-kiments_db}
+      DB_USER: ${DB_USER:-kiments_sales}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTH_JWKS_URI: ${AUTH_JWKS_URI:-http://auth-service:8080/api/v1/auth/jwks}
+      AUTH_ISSUER: ${AUTH_ISSUER:-https://kiments-auth-service}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE:-kiments-api,kiments-auth}
+      AUTH_ME_URI: ${AUTH_ME_URI:-http://auth-service:8080/api/v1/auth/me}
+      CATALOG_BASE_URI: ${CATALOG_BASE_URI:-http://catalog-inventory-service:8082}
+      BILLING_BASE_URI: ${BILLING_BASE_URI:-http://billing-service:8084}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    networks:
+      - kiments-network
+    restart: unless-stopped
+
+networks:
+  kiments-network:
+    external: true
