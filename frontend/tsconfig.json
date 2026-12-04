@@ -39,7 +39,9 @@
     ".next-dev/types/**/*.ts",
     ".next-dev/dev/types/**/*.ts",
     ".next-runtime/catalog-preview/types/**/*.ts",
-    ".next-runtime/catalog-preview/dev/types/**/*.ts"
+    ".next-runtime/catalog-preview/dev/types/**/*.ts",
+    ".next-runtime/pos-demo/types/**/*.ts",
+    ".next-runtime/pos-demo/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

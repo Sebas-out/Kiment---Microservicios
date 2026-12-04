@@ -1,0 +1,192 @@
+.ms-account{border:1px solid var(--admin-border);border-radius:9px;margin-top:12px;padding:10px}.ms-account>button{margin-top:8px;background:none;border:0;color:#e43b58;font-size:11px}.ms-actions{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface);min-width:170px}.ms-actions>button,.ms-actions>a{padding:7px!important;border:0!important;border-radius:6px!important;text-align:left!important;justify-content:flex-start!important;font-size:11px!important;color:var(--admin-text);text-decoration:none}.ms-actions>button:hover,.ms-actions>a:hover{background:var(--admin-canvas)!important}.cc-toolbar>.sp-picker{min-width:190px}.cc-row-actions{display:flex;gap:12px}.cc-row-actions>button{border:0;background:none;color:var(--admin-blue);cursor:pointer}.pm-modal fieldset>label>input[type=checkbox]{display:inline-block;width:auto}.pm-modal .sp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.cc-page.ms-remote-customers{display:block}
+.ms-remote-customers .cc-layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:24px;align-items:start}
+.ms-remote-customers .cc-main{min-width:0}
+.ms-remote-customers .cc-search{flex-basis:448px;min-height:42px}
+.ms-remote-customers .cc-toolbar>.sp-picker{min-width:208px}
+.ms-remote-customers .cc-toolbar>.sp-picker>button{border-radius:14px;font-size:12px;min-height:36px}
+.ms-remote-customers .cc-table td{box-sizing:border-box;height:60px}
+.ms-remote-customers .cc-table thead{background:color-mix(in srgb,var(--admin-canvas) 96%,var(--admin-text))}
+.ms-remote-customers .cc-detail:not(:has(.cc-detail-header)){margin-top:24px}
+.ms-remote-customers .cc-purchase-stats strong{font-size:18px}
+.cc-purchase-link{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:var(--admin-text);padding:12px;margin-top:12px;border:1px solid var(--admin-border);border-radius:12px;font-size:11px}
+.cc-purchase-link>span{display:grid;grid-template-columns:14px 1fr;gap:5px;min-width:0}
+.cc-purchase-link small{grid-column:2;color:var(--admin-muted);overflow-wrap:anywhere}
+.ms-remote-customers :is(button,a,input,select,tr):focus-visible{outline:1px solid #94a3b8;outline-offset:2px}
+.ms-remote-customers .cc-search input:focus-visible{outline:none}
+.ms-remote-customers .cc-search:focus-within{border-color:#a9b2bf}
+@media(max-width:1100px){.ms-remote-customers .cc-layout{grid-template-columns:minmax(0,1fr) 260px}.ms-remote-customers .cc-search{flex:1 1 250px}}
+@media(max-width:1000px){.ms-remote-customers .cc-layout{grid-template-columns:1fr}.ms-remote-customers .cc-detail:not(:has(.cc-detail-header)){margin-top:0}}
+@media(max-width:600px){.ms-remote-customers .cc-search{flex-basis:100%}.ms-remote-customers .cc-toolbar>.sp-picker{min-width:0;flex:1}}
+
+.ms-completed p{margin:5px 0 10px;line-height:1.5}.ms-completed>div{display:flex;gap:9px;flex-wrap:wrap}.ms-completed button,.ms-completed a{font:inherit;font-size:13px;color:var(--admin-blue);background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:8px;text-decoration:none;padding:7px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.ms-completed button:hover,.ms-completed a:hover{background:var(--admin-soft)}
+
+/* Historial comercial: readable hierarchy and the original document colors. */
+.sh-page.ms-history{font-size:14px;line-height:1.5}
+.ms-history .sh-filters{padding:22px;border-radius:18px;box-shadow:0 2px 4px #1520370a}
+.ms-history .sh-filters>label,.ms-history .sh-filter-grid>label{font-size:12px;gap:6px;color:var(--admin-muted)}
+.ms-history .sh-search-row{display:flex;gap:10px;margin-top:5px}
+.ms-history .sh-search{flex:1;min-width:0;min-height:44px}
+.ms-history .sh-search input{font-size:14px;padding:12px 0}
+.ms-history .sh-search-row>button{flex-shrink:0;min-height:44px;border-radius:12px}
+.ms-history .sh-filter-grid{margin-top:22px;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 14px}
+.ms-history .sp-picker>button{min-height:42px;font-size:13px;border-radius:10px}
+.ms-history .sp-picker-options>button,.ms-history .sp-picker-search input{font-size:13px}
+.ms-history .sh-date{font-size:13px;min-height:42px}
+.ms-document-filters{margin-top:17px}.ms-document-filters>span{display:block;font-size:12px;color:var(--admin-muted);margin-bottom:5px}
+.ms-history .sh-document-filter{display:inline-flex;background:var(--admin-canvas);border:1px solid var(--admin-border);border-radius:13px;overflow:hidden}
+.ms-history .sh-document-filter button{font-size:11px;padding:10px 17px;min-height:36px;border:0;background:none;border-radius:10px;color:var(--admin-muted)}
+.ms-history .sh-document-filter button[aria-pressed=true]{background:var(--admin-surface);color:var(--admin-text);box-shadow:0 1px 3px #1420381a}
+.ms-history .sh-filters>footer{margin-top:22px;align-items:center;gap:16px}
+.ms-history .sh-filters>footer small{font-size:12px;color:var(--admin-muted)}
+.ms-history .sh-report-actions button{font-size:13px;min-height:42px;padding:10px 15px;border-radius:12px;white-space:nowrap}
+.ms-history .sh-results{padding:16px;border-radius:18px;box-shadow:0 2px 4px #1520370a}
+.ms-history .sh-sales-table{min-width:1150px;width:100%;table-layout:auto}
+.ms-history .sh-sales-table th{font-size:11px;letter-spacing:.25px;font-weight:550;padding:13px 12px;color:var(--admin-muted);background:var(--admin-canvas)}
+.ms-history .sh-sales-table td{padding:17px 12px;font-size:13px;height:84px;vertical-align:middle}
+.ms-history .sh-sales-table td strong{font-weight:550;display:block}
+.ms-history .sh-sales-table td small{display:block;color:var(--admin-muted);font-size:11px;margin-top:3px}
+.ms-history .sh-sales-table td:first-child{font-size:12px;max-width:190px;overflow-wrap:anywhere;white-space:normal}
+.ms-history .sh-sales-table td:nth-child(5){min-width:160px;max-width:240px;overflow-wrap:anywhere;white-space:normal}
+.ms-history .sh-sales-table td:nth-child(8){white-space:nowrap;font-size:14px}
+.ms-history .sh-sales-table tbody tr:nth-child(even){background:var(--admin-surface)}
+.ms-history .sh-sales-table tbody tr:hover{background:color-mix(in srgb,var(--admin-soft) 55%,var(--admin-surface))}
+.ms-history .sh-pos{display:inline-flex;padding:2px 8px;border-radius:10px;background:var(--admin-soft);border:1px solid var(--admin-border);font-size:10px;color:var(--admin-text);line-height:1.4;margin-top:4px}
+.ms-history .sh-badge{font-size:11px;padding:4px 9px;letter-spacing:.1px;font-weight:550;white-space:nowrap;border-radius:20px}
+.ms-history .sh-badge[data-status=EMITIDA]{background:#d2f8e6;color:#008266}
+.ms-history .sh-badge[data-status=ANULADA]{background:#ffe4eb;color:#d93460}
+.ms-history .sh-badge[data-status=BORRADOR]{background:#fff0cf;color:#976414}
+.ms-history .sh-badge[data-status=CONVERTIDA]{background:#e9e5ff;color:#6c4ac4}
+.ms-payment-count{display:inline-grid;place-items:center;min-width:23px;height:23px;border:1px solid var(--admin-border);border-radius:8px;font-size:11px;color:var(--admin-muted)}
+.ms-history .sh-row-action{width:38px;height:38px;border-radius:12px;display:inline-grid;place-items:center}
+.ms-history-menu{z-index:150;width:230px;max-height:calc(100svh - 20px);overflow:auto;padding:5px;background:var(--admin-surface,#fff);color:var(--admin-text,#152037);border:1px solid var(--admin-border,#e2e7ef);border-radius:11px;box-shadow:0 5px 18px #15203726;font:13px/1.5 "Kiments Admin","Segoe UI",sans-serif}
+.ms-history-menu>header{padding:8px 9px 10px;font-size:11px;color:var(--admin-muted,#73839b);font-weight:550;border-bottom:1px solid var(--admin-border);margin-bottom:4px;overflow-wrap:anywhere}
+.ms-history-menu>button,.ms-history-menu>a{display:flex;align-items:center;gap:11px;width:100%;font:inherit;border:0;border-radius:6px;background:none;color:inherit;text-decoration:none;text-align:left;padding:9px;cursor:pointer}
+.ms-history-menu>button:hover,.ms-history-menu>a:hover{background:var(--admin-canvas)}
+.ms-history-menu>button:disabled{opacity:.45;cursor:not-allowed}
+.ms-history-menu .ms-menu-blue{color:#476bff}.ms-history-menu .ms-menu-red{color:#f43c67}.ms-history-menu .ms-menu-orange{color:#d98129}
+.ms-menu-divider{border-top:1px solid var(--admin-border);font-size:11px;color:var(--admin-muted);padding:10px 9px 3px;margin-top:4px}
+.ms-history .sh-detail{padding:0;overflow:hidden;border-radius:18px;background:var(--admin-surface);box-shadow:0 2px 4px #1520370a}
+.ms-history .sh-back{display:inline-flex;align-items:center;gap:7px;font-size:12px;margin:18px 24px 0}
+.ms-history .sh-detail-heading{padding:25px 30px 24px;align-items:flex-start;gap:20px}
+.ms-history .sh-detail-heading h1{font-size:clamp(22px,2.2vw,34px);font-weight:600;line-height:1.35;margin:12px 0 8px;letter-spacing:-.8px;overflow-wrap:anywhere}
+.ms-history .sh-detail-heading h1>span{font-weight:400;color:var(--admin-muted)}
+.ms-history .sh-issued{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ms-history .sh-issued>span:not(.sh-badge):not(.sh-pos){font-size:10px;letter-spacing:1px;color:var(--admin-muted)}
+.ms-history .ms-detail-order{color:#2464ee;font-size:14px;font-weight:550}
+.ms-history .sh-amount{white-space:nowrap;text-align:right;padding-top:4px}
+.ms-history .sh-amount small{display:block;font-size:11px;letter-spacing:1.3px;color:var(--admin-muted)}
+.ms-history .sh-amount strong{display:block;font-size:34px;font-weight:600;letter-spacing:-1px;color:var(--admin-text)}
+.ms-history .sh-detail-documents{margin:0;padding:0 30px 24px;border-bottom:1px solid var(--admin-border)}
+.ms-document-state{display:flex;gap:8px;align-items:center;padding:15px 0;border-top:1px solid var(--admin-border);border-bottom:1px solid var(--admin-border);margin-bottom:17px}
+.ms-history .sh-detail-documents h3{font-size:11px;letter-spacing:1.2px;color:var(--admin-muted);font-weight:550;margin:0 0 10px}
+.ms-history .sh-detail-documents>button{font-size:12px;padding:8px 12px;border-radius:9px;margin-right:8px}
+.ms-history .sh-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:25px 24px;border-bottom:1px solid var(--admin-border)}
+.ms-history .sh-info-grid h3{font-size:10px;font-weight:550;color:var(--admin-muted);letter-spacing:1.2px;margin:0 0 10px}
+.ms-info-value{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.ms-info-value>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--admin-canvas);color:var(--admin-muted);flex-shrink:0}
+.ms-info-value strong{font-size:13px;font-weight:550;overflow-wrap:anywhere}.ms-info-value small{display:block;font-size:11px;color:var(--admin-muted);margin-top:3px}
+.ms-history .sh-product-summary{padding:24px;border-bottom:1px solid var(--admin-border)}
+.ms-history .sh-product-summary h2{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:550;margin:0 0 20px}
+.ms-history .sh-product-summary>.sh-table-scroll{border:1px solid var(--admin-border);border-radius:13px;overflow:auto}
+.ms-history .sh-product-summary table{width:100%;min-width:650px;border-collapse:collapse}
+.ms-history .sh-product-summary thead{background:#1e293b;color:white}
+.ms-history .sh-product-summary th{color:white;background:#1e293b;padding:13px 16px;font-size:11px;text-align:left}
+.ms-history .sh-product-summary td{padding:17px 16px;font-size:13px;border-bottom:1px solid var(--admin-border)}
+.ms-history .sh-product-summary td:nth-child(4){min-width:220px}.ms-history .sh-product-summary td:nth-child(5){color:#2464ee}
+.ms-history .sh-product-summary td strong{display:block;font-weight:550}.ms-history .sh-product-summary td small{display:block;font-size:11px;color:var(--admin-muted);margin-top:4px}
+.ms-history .sh-product-summary td:last-child,.ms-history .sh-product-summary th:last-child{text-align:right}
+.ms-history .sh-totals{margin:12px 16px 16px auto;max-width:320px;padding:0}
+.ms-history .sh-totals p{font-size:13px;padding:8px 11px;display:flex;justify-content:space-between;margin:0}
+.ms-history .sh-totals p:last-child{background:var(--admin-canvas);border-radius:9px;color:var(--admin-text)}
+.ms-history .sh-payment-summary{padding:24px}
+.ms-history .sh-payment-summary h2{display:flex;gap:9px;align-items:center;font-size:14px;letter-spacing:1.3px;color:var(--admin-muted);font-weight:550;margin:0 0 20px}
+.ms-history .sh-payment-row{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;font-size:13px}
+.ms-history .sh-payment-row>div{flex:1}.ms-history .sh-payment-row p{margin:5px 0;font-size:12px}.ms-history .sh-payment-row p span{color:var(--admin-muted)}
+.ms-history .sh-payment-amount{margin-left:auto;font-size:19px;white-space:nowrap;font-weight:550}
+.ms-payment-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--admin-border);border-radius:12px;color:#3467db;background:var(--admin-soft);flex-shrink:0}
+.ms-payment-icon.ms-pay-yape{background:#f7edff;color:#8a18a4}.ms-payment-icon.ms-pay-plin{background:#e9fafc;color:#00a9b7}
+.ms-history .sh-icon-button{width:27px;height:27px;border-radius:50%;border:1px solid var(--admin-border);padding:4px;margin-left:7px;vertical-align:middle}
+.ms-operation-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--admin-muted);margin:20px 0}
+.ms-operation-status button{font-size:11px;padding:6px 10px;border-radius:8px;display:inline-flex;gap:6px;align-items:center}
+.ms-history .sh-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.ms-history .sh-detail-actions button{font-size:12px;padding:9px 13px;border-radius:9px}
+.sh-order-modal{padding:30px;display:grid;gap:20px;text-align:center}.sh-order-modal h2{font-size:23px;font-weight:600;margin:0}.ms-search-symbol{width:52px;height:52px;display:grid;place-items:center;justify-self:center;border-radius:50%;background:#e7f0ff;color:#3065ef}.sh-order-modal label{display:grid;gap:10px;font-size:11px;letter-spacing:1.5px;color:var(--admin-muted)}.sh-order-modal input{font-size:20px;text-align:center;min-height:64px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-canvas);color:var(--admin-text);padding:12px;width:100%;letter-spacing:1px}.sh-order-modal footer{display:flex;gap:10px}.sh-order-modal footer button{flex:1;min-height:42px;border:1px solid var(--admin-border);background:var(--admin-surface);border-radius:11px;font-size:13px}.sh-order-modal footer button.sh-primary{background:var(--admin-blue);color:white}
+.ms-history :is(button,input):focus-visible,.ms-history-menu :is(button,a):focus-visible{outline:1px solid #94a3b8;outline-offset:2px}
+.ms-history .sh-search input:focus-visible{outline:none}
+:root[data-theme=dark] .ms-history .sh-badge[data-status=EMITIDA]{background:#173e36;color:#86dfc4}:root[data-theme=dark] .ms-history .sh-badge[data-status=ANULADA]{background:#482b38;color:#ffa4be}:root[data-theme=dark] .ms-history .sh-badge[data-status=BORRADOR]{background:#453a21;color:#f2d48e}
+@media(max-width:1200px){.ms-history .sh-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-history .sh-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ms-history .sh-filters{padding:16px}.ms-history .sh-filter-grid{grid-template-columns:1fr;gap:14px}.ms-history .sh-search-row{flex-direction:column}.ms-history .sh-document-filter{display:flex}.ms-history .sh-document-filter button{font-size:10px;padding:9px;flex:1}.ms-history .sh-filters>footer{align-items:flex-start}.ms-history .sh-detail-heading{padding:20px;flex-direction:column}.ms-history .sh-amount{text-align:left}.ms-history .sh-amount strong{font-size:30px}.ms-history .sh-detail-documents{padding:0 20px 20px}.ms-history .sh-info-grid{padding:20px;gap:20px}.ms-history .sh-product-summary,.ms-history .sh-payment-summary{padding:20px}.ms-history .sh-results{padding:10px}.ms-history .sh-payment-row{flex-wrap:wrap}.ms-history .sh-payment-amount{font-size:17px}}
+
+/* Stable action popover and fiscal conversion preparation. */
+.ms-history-menu{overscroll-behavior:contain;scrollbar-width:thin;border-radius:9px;box-shadow:0 3px 12px #1520371d;padding:4px;width:220px}
+.ms-history-menu:focus{outline:none}
+.ms-history-menu>header{font-size:11px;line-height:1.45;padding:8px 9px 10px;font-weight:550}
+.ms-history-menu>button,.ms-history-menu>a{padding:8px 9px;font-size:13px;line-height:1.45;gap:12px}
+.ms-history-menu :is(button,a):focus:not(:focus-visible){outline:none}
+.ms-history-menu :is(button,a):focus-visible{outline:none;background:var(--admin-canvas);box-shadow:inset 0 0 0 1px #a4afc0}
+.ms-history-menu .ms-menu-green{color:#009b79}
+.ms-history-menu svg{color:var(--admin-muted);flex-shrink:0}
+.ms-history .sh-sales-table td{padding-top:12px;padding-bottom:12px;height:82px;line-height:1.4}
+.ms-history .sh-sales-table th{font-size:11px;line-height:1.5;padding-top:13px;padding-bottom:13px}
+.ms-history .sh-sales-table td:first-child{min-width:155px;max-width:180px}
+.ms-history .sh-sales-table td:first-child strong{font-size:12px;letter-spacing:-.15px}
+.ms-history .sh-sales-table td:nth-child(2){white-space:nowrap;min-width:104px}
+.ms-history .sh-sales-table td:nth-child(3){min-width:165px}
+.ms-history .sh-sales-table td:nth-child(4){min-width:145px}
+.ms-history .sh-sales-table td:nth-child(5){min-width:180px}
+.ms-history .sh-sales-table td:nth-child(6),.ms-history .sh-sales-table td:nth-child(7){text-align:center}
+.ms-history .sh-filter-grid{row-gap:22px}
+.ms-range-choice{display:flex;align-items:center;gap:9px;min-height:42px;border:1px solid var(--admin-border);border-radius:10px;padding:10px 13px;color:var(--admin-text);font-size:13px;box-sizing:border-box}
+.ms-range-choice input{appearance:auto;width:16px;height:16px;accent-color:var(--admin-blue);margin:0}
+.ms-fiscal-modal{width:620px;border-radius:14px;overflow:visible;max-width:calc(100vw - 28px)}
+.ms-fiscal-form{padding:25px 26px 22px;display:grid;gap:19px;color:var(--admin-text);font-size:14px;line-height:1.5}
+.ms-fiscal-form h2{font-size:21px;font-weight:600;line-height:1.4;margin:0;padding-right:26px;letter-spacing:-.35px}
+.ms-fiscal-form>p:first-of-type{font-size:13px;line-height:1.6;color:var(--admin-muted);margin:-12px 0 0}
+.ms-fiscal-summary{background:color-mix(in srgb,var(--admin-canvas) 65%,var(--admin-surface));border:1px solid var(--admin-border);border-radius:16px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:13px 20px}
+.ms-fiscal-summary>div:last-child{grid-column:1/-1}
+.ms-fiscal-summary small{display:block;color:var(--admin-muted);font-size:10px;font-weight:550;letter-spacing:.25px;margin-bottom:4px}
+.ms-fiscal-summary strong{display:block;font-size:14px;font-weight:550;overflow-wrap:anywhere}
+.ms-fiscal-summary span{display:block;font-size:11px;color:var(--admin-muted);margin-top:4px}
+.ms-fiscal-form>label{display:grid;gap:7px;font-size:13px;color:var(--admin-text)}
+.ms-fiscal-form .sp-picker>button{min-height:39px;border:1px solid var(--admin-border);background:var(--admin-surface);font-size:13px;color:var(--admin-text);display:flex;align-items:center;width:100%;border-radius:9px;padding:8px 11px;text-align:left}
+.ms-fiscal-form .sp-picker-menu{border-radius:9px}
+.ms-fiscal-form .sp-picker-search input{font-size:13px;width:100%;color:var(--admin-text)}
+.ms-fiscal-form .sp-picker-options>button{font-size:13px;gap:9px;border:0;background:transparent;color:var(--admin-text);display:flex;align-items:center;cursor:pointer;border-radius:7px}
+.ms-fiscal-form .sp-picker-options>button[aria-pressed=true],.ms-fiscal-form .sp-picker-options>button:hover{background:var(--admin-canvas)}
+.ms-fiscal-form .sp-picker-options small{font-size:10px}
+.ms-fiscal-customer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.ms-fiscal-customer>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:8px 11px;border:1px solid var(--admin-border);border-radius:9px;font-size:12px;background:var(--admin-surface);color:var(--admin-text);cursor:pointer}
+.ms-fiscal-form button:disabled{opacity:.5;cursor:not-allowed}
+.ms-fiscal-pending{display:flex;align-items:flex-start;gap:9px;background:var(--admin-soft);border:1px solid var(--admin-border);border-radius:10px;padding:11px 12px;color:var(--admin-muted);font-size:12px;line-height:1.6}
+.ms-fiscal-pending svg{flex-shrink:0;margin-top:2px}
+.ms-fiscal-validation{font-size:12px;line-height:1.6;color:#c6384e;margin:0}
+.ms-fiscal-form footer{display:flex;justify-content:flex-end;gap:9px;margin-top:0}
+.ms-fiscal-form footer>button{display:inline-flex;align-items:center;gap:7px;justify-content:center;border:1px solid var(--admin-border);background:var(--admin-surface);border-radius:10px;min-height:39px;padding:8px 13px;color:var(--admin-text);font-size:13px;cursor:pointer}
+.ms-fiscal-form footer>button.sh-primary{background:var(--admin-blue);color:#fff;border-color:var(--admin-blue);font-weight:550}
+.ms-fiscal-form :is(button,input):focus-visible{outline:1px solid #94a3b8;outline-offset:2px}
+.ms-fiscal-form .sp-picker-search input:focus-visible{outline:none}
+@media(max-height:650px){.ms-fiscal-modal{max-height:calc(100svh - 24px);overflow-y:auto}}
+@media(max-width:600px){.ms-fiscal-form{padding:22px 18px;gap:16px}.ms-fiscal-form h2{font-size:19px}.ms-fiscal-customer{grid-template-columns:minmax(0,1fr)}.ms-fiscal-customer>button{justify-self:start}.ms-fiscal-summary{padding:14px}.ms-history-menu{width:215px}}
+
+.ms-convert-modal{width:560px;border-radius:14px;max-width:calc(100vw - 28px)}
+.ms-convert-form{padding:25px;display:grid;gap:20px;font-size:14px;color:var(--admin-text);line-height:1.5}
+.ms-convert-form h2{font-size:22px;font-weight:600;margin:0;padding-right:25px;letter-spacing:-.35px}.ms-convert-form>p:first-of-type{font-size:13px;line-height:1.6;color:var(--admin-muted);margin:-12px 0 0}
+.ms-convert-summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(75px,.8fr) minmax(0,1fr);gap:17px;padding:17px;border:1px solid var(--admin-border);border-radius:15px;background:color-mix(in srgb,var(--admin-canvas) 65%,var(--admin-surface))}
+.ms-convert-summary small{display:block;font-size:10px;color:var(--admin-muted);margin-bottom:5px;font-weight:550}.ms-convert-summary strong{display:block;font-size:13px;font-weight:500;overflow-wrap:anywhere}.ms-convert-summary span{display:block;font-size:11px;color:var(--admin-muted);margin-top:4px}
+.ms-convert-form button{font:inherit;cursor:pointer}.ms-convert-summary button{display:inline-flex;align-items:center;gap:7px;background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--admin-text);margin-top:12px;white-space:nowrap}
+.ms-convert-form label{display:grid;gap:6px;font-size:13px}.ms-convert-form fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:18px}.ms-convert-form legend{font-size:13px;padding:0;margin-bottom:7px}
+.ms-convert-form .sp-picker>button{font-size:13px;min-height:39px;background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);display:flex;align-items:center;width:100%;padding:8px 11px;border-radius:9px}.ms-convert-form .sp-picker-options>button{font-size:13px;color:var(--admin-text);background:var(--admin-surface);display:flex;border:0}.ms-convert-form .sp-picker-options>button[aria-pressed=true]{background:var(--admin-canvas)}
+.ms-convert-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ms-convert-methods>button{min-height:78px;border:1px solid var(--admin-border);border-radius:13px;background:var(--admin-surface);color:var(--admin-muted);display:grid;justify-items:center;align-content:center;gap:7px;padding:11px 8px;box-shadow:0 1px 2px #15203704}
+.ms-convert-methods strong{font-size:12px;font-weight:550}.ms-convert-methods>button>span{height:23px;display:grid;place-items:center}.ms-convert-methods>button[aria-pressed=true]{border-color:#4c79ee;box-shadow:0 0 0 1px #4c79ee;background:var(--admin-soft);color:var(--admin-blue)}
+.ms-convert-methods>button[data-code=YAPE]>span>b{font-size:9px;border-radius:5px;background:#8b169b;color:white;padding:4px 3px}.ms-convert-methods>button[data-code=PLIN]>span>b{font-size:10px;border-radius:7px;background:#00becb;color:white;padding:3px 4px}
+.ms-convert-methods>button[data-code=YAPE][aria-pressed=true]{background:color-mix(in srgb,#f9edff 75%,var(--admin-surface));border-color:#c247e4;box-shadow:0 0 0 1px #c247e4;color:#a129bd}.ms-convert-methods>button[data-code=PLIN][aria-pressed=true]{border-color:#00aab7;box-shadow:0 0 0 1px #00aab7}
+.ms-convert-form input{font:inherit;font-size:13px;width:100%;min-height:40px;padding:9px 12px;border:1px solid var(--admin-border);border-radius:9px;background:var(--admin-surface);color:var(--admin-text);box-sizing:border-box}.ms-convert-form input::placeholder{color:var(--admin-muted)}
+.ms-convert-datetime>span{font-size:13px}.ms-convert-datetime>span small{font-size:10px;border-radius:10px;background:var(--admin-canvas);color:var(--admin-muted);padding:4px 7px;margin-left:7px}.ms-convert-datetime>div{display:flex;gap:12px;margin-top:12px}.ms-convert-datetime label{flex:1;min-width:0;font-size:12px;color:var(--admin-muted)}
+.ms-convert-form footer{display:flex;justify-content:flex-end;gap:9px}.ms-convert-form footer button{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;min-height:39px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface);color:var(--admin-text);font-size:13px}.ms-convert-form footer button.sp-primary{background:var(--admin-blue);color:white;border-color:var(--admin-blue);font-weight:550}.ms-convert-form button:disabled{opacity:.5;cursor:not-allowed}.ms-convert-form :is(button,input):focus-visible{outline:1px solid #94a3b8;outline-offset:2px}.ms-convert-form .sp-picker-search input:focus-visible{outline:none}
+:root[data-theme=dark] .ms-convert-methods>button[data-code=YAPE][aria-pressed=true]{background:#36233f;color:#e5a3f0}
+@media(max-width:520px){.ms-convert-form{padding:22px 18px;gap:18px}.ms-convert-summary{grid-template-columns:1fr 1fr;gap:15px}.ms-convert-summary>div:last-child{grid-column:1/-1}.ms-convert-methods{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-convert-datetime>div{flex-wrap:wrap}.ms-convert-form h2{font-size:20px}}
+
+.ms-history .ms-status-filter { display:block; width:100%; height:42px; margin-top:7px; padding:0 12px; border:1px solid var(--admin-border); border-radius:10px; background:var(--admin-surface); color:var(--admin-text); font:inherit; font-size:14px; box-shadow:0 1px 2px #10203809; }
+.ms-history .ms-status-filter:focus-visible { outline:2px solid #94a3b8; outline-offset:2px; }

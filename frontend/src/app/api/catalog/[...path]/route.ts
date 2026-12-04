@@ -1,3 +1,4 @@
+import {enrichDisplayNames} from "@/features/ms03/display-names";
 import { NextRequest } from "next/server";
 import { AuthError, getProfile } from "@/lib/auth/backend";
 import { accessToken, checkOrigin, failure, json } from "@/lib/auth/session";
@@ -51,7 +52,8 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     if (/^image\/(png|jpeg|webp)/.test(type) || type.includes("spreadsheetml")) {
       return new Response(response.body, { headers: { ...privateHeaders, "Content-Type": type, ...(type.includes("spreadsheetml") ? { "Content-Disposition": 'attachment; filename="inventario.xlsx"' } : {}) } });
     }
-    return json(await response.json(), response.status);
+    const data=await response.json();
+    return json(request.method==="GET"&&/^(stock-movements|stock-transfers)(\/|$)/.test(path)?await enrichDisplayNames(data,token,profile):data,response.status);
   } catch (error) { return failure(error); }
 }
 export const GET = handle;

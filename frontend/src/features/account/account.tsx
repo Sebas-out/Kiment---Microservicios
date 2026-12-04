@@ -28,7 +28,7 @@ export function Account({ user }: { user: AccountUser }) {
   const date = dateLabel(user.createdAt);
   const month = dateLabel(user.createdAt, true);
   // /auth/me exposes the assignment ID only. Branch details are ADMIN-only.
-  const scope = user.role === "ADMIN" && user.branchId === null ? "Global" : user.branchId ? "Sucursal asignada" : "No disponible";
+  const scope = user.role === "ADMIN" && user.branchId === null ? "Global" : user.branchId ? user.branchName || "Nombre de sucursal no disponible" : "No disponible";
   const rows = [
     ["Nombre", user.firstName, UserRound], ["Apellido", user.lastName, UserRound],
     ["Correo", user.email, Mail], ["DNI", user.dni, IdCard],

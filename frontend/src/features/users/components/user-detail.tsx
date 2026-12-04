@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircleUserRound, X, Mail, Phone, ContactRound, Building2, CalendarDays } from "lucide-react";
 import { roleLabels } from "@/features/auth/contracts";
 import { usersRequest } from "../client";
@@ -16,6 +16,12 @@ export function dateLabel(value: string | null) {
 export function UserDetail({ id, revision, roles, branches, permissions, actorId, onAction, onClose }: { id?: string; revision: number; roles: RoleRecord[]; branches?: Branch[]; permissions: string[]; actorId: string; onAction: (kind: "edit" | "role" | "status" | "branch", user: UserRecord) => void; onClose: () => void }) {
   const [state, setState] = useState<{ key: string; data?: UserRecord; error?: string }>();
   const [retry, setRetry] = useState(0);
+  const panel=useRef<HTMLElement>(null);
+  useEffect(()=>{if(!id||!window.matchMedia("(max-width:1399px)").matches)return;
+    const frame=requestAnimationFrame(()=>{panel.current?.focus({preventScroll:true});panel.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});
+    return()=>cancelAnimationFrame(frame);
+  },[id]);
+
   const key = `${id}:${revision}:${retry}`;
   useEffect(() => {
     if (!id) return;
@@ -26,7 +32,7 @@ export function UserDetail({ id, revision, roles, branches, permissions, actorId
   if (!id) return <aside className="admin-card ku-detail ku-detail-empty"><CircleUserRound size={34} strokeWidth={1.3} /><h3>Ningún usuario seleccionado</h3><p>Selecciona una cuenta para consultar sus datos y permisos.</p></aside>;
   const current = state?.key === key ? state : undefined;
   const user = current?.data;
-  return <aside className="admin-card ku-detail" aria-label="Detalle del usuario" aria-busy={!current}><button className="ku-icon ku-detail-close" aria-label="Cerrar detalle del usuario" onClick={onClose}><X size={16} /></button><h3 className="sr-only">Detalle del usuario</h3>
+  return <aside ref={panel} tabIndex={-1} className="admin-card ku-detail" aria-label="Detalle del usuario" aria-busy={!current}><button className="ku-icon ku-detail-close" aria-label="Cerrar detalle del usuario" onClick={onClose}><X size={16} /></button><h3 className="sr-only">Detalle del usuario</h3>
     {!current && <p role="status">Cargando detalle…</p>}
     {current?.error && <p role="alert" className="ku-error">{current.error} <button className="ku-link" onClick={() => setRetry(v => v + 1)}>Reintentar</button></p>}
     {user && <><header className="ku-detail-profile"><WorkerAvatar user={user} /><h4>{user.firstName} {user.lastName}</h4><div><span className="ku-role" data-role={user.role}>{roleLabels[user.role]}</span><span className="ku-enabled" data-enabled={user.enabled}>{user.enabled ? "Activo" : "Inactivo"}</span></div></header><div className="ku-detail-info"><h5>Información del usuario</h5><dl>{[

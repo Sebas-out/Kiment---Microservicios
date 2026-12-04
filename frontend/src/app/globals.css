@@ -1,7 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../";
-:root { --page:#fff; --text:#111318; --muted:#7b8493; --border:#e2e2e5; --blue:#3261e9; --field:#fff; color-scheme:light; }
-:root[data-theme="dark"] { --page:#15171b; --text:#f1f1f3; --muted:#a2a9b7; --border:#363940; --blue:#4474ff; --field:#1b1e23; color-scheme:dark; }
+:root { --page:#fff; --text:#111318; --muted:#7b8493; --border:#e2e2e5; --blue:#16806a; --field:#fff; color-scheme:light; }
+:root[data-theme="dark"] { --page:#101010; --text:#f1f1f3; --muted:#a2a9b7; --border:#2b2b2b; --blue:#218c74; --field:#1b1b1b; color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--page); color:var(--text); font-family:"Segoe UI",Arial,sans-serif; font-size:14px; -webkit-font-smoothing:antialiased; }
 button,input { font:inherit; }

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Factory, Search, ChevronDown, ChevronLeft, Menu, X, LogOut, LoaderCircle } from "lucide-react";
+import { Search, ChevronDown, ChevronLeft, Menu, X, LogOut, LoaderCircle } from "lucide-react";
 import { AccountAvatar } from "@/features/account/avatar-state";
-import { Brand } from "@/components/brand";
+import {CompanySidebarBrand} from "@/features/company/sidebar-brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { navigation } from "@/features/navigation/config";
 import { roleLabels, type SessionIdentity } from "@/features/auth/contracts";
@@ -40,8 +40,11 @@ export function AdminShell({ identity, allowedIds, children }: {
   const isAccount = pathname === "/mi-cuenta";
   const catalogTitle = navigation.find(group => group.id === "catalogo")?.items.find(item => item.href === pathname)?.label;
   const stockTitle = navigation.find(group => group.id === "inventario")?.items.find(item => item.href === pathname)?.label;
-  const title = stockTitle ?? catalogTitle ?? ( isAccount ? "Configuración de Cuenta" : isUsers ? "Usuarios" : pathname === "/sucursales" ? "Sucursales" : "Dashboard");
-  const section = stockTitle ? "Stock" : catalogTitle ? "Catálogo" : isAccount ? "Configuración" : isUsers || pathname === "/sucursales" ? "Administración" : "Principal";
+  const operationsTitle = navigation.find(group => group.id === "operaciones")?.items.find(item => item.href === pathname)?.label;
+  const configurationTitle = !isAccount ? navigation.find(group => group.id === "configuracion")?.items.find(item => item.href === pathname)?.label : undefined;
+  const historyTitle = navigation.find(group => group.id === "historial")?.items.find(item => item.href === pathname)?.label;
+  const title = pathname === "/reportes/clientes" ? "Reporte de Clientes" : pathname === "/reportes/productos" ? "Reporte de Productos" : pathname === "/reportes/usuarios" ? "Reporte de Usuarios" : pathname === "/comprobantes" ? "Comprobantes" : pathname === "/empresa" ? "Configuración de Empresa" : pathname === "/series" ? "Series" : pathname === "/reportes/ventas" ? "Reporte de Ventas" : pathname.startsWith("/cotizaciones/") ? "Editar Cotización" : pathname.startsWith("/historial-ventas/") ? "Detalle de Comprobante" : historyTitle ?? configurationTitle ?? operationsTitle ?? stockTitle ?? catalogTitle ?? ( isAccount ? "Configuración de Cuenta" : isUsers ? "Usuarios" : pathname === "/sucursales" ? "Sucursales" : "Dashboard");
+  const section = pathname === "/comprobantes" ? "Facturación" : pathname === "/series" ? "Facturación" : pathname.startsWith("/reportes/") ? "Reportes" : pathname.startsWith("/cotizaciones/") ? "Operaciones" : pathname.startsWith("/historial-ventas") || pathname==="/historial-cotizaciones" ? "Historial" : configurationTitle ? "Configuración" : operationsTitle ? "Operaciones" : stockTitle ? "Stock" : catalogTitle ? "Catálogo" : isAccount ? "Configuración" : isUsers || pathname === "/sucursales" ? "Administración" : "Principal";
   const fullName = `${identity.firstName} ${identity.lastName}`;
   const filteredGroups = navigation.map(group => ({
     ...group, items: group.items.filter(item => allowedIds.includes(item.id) &&
@@ -126,8 +129,7 @@ export function AdminShell({ identity, allowedIds, children }: {
     <aside id="admin-sidebar" className="admin-sidebar" ref={sidebarRef} aria-label="Navegación principal"
       role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen || undefined}>
       <div className="admin-sidebar-brand">
-        <span className="admin-brand-icon" aria-hidden="true"><Factory size={20} strokeWidth={1.3} /></span>
-        <Brand />
+        <CompanySidebarBrand key={identity.email}/>
         <button type="button" className="admin-collapse-button" onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? "Expandir barra lateral" : "Contraer barra lateral"} aria-expanded={!collapsed} aria-controls="admin-sidebar-nav">
           <ChevronLeft size={17} strokeWidth={1.4} />

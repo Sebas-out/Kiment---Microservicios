@@ -8,7 +8,7 @@ export const roleLabels: Record<Role, string> = {
 };
 export const userSchema = z.object({
   id: z.uuid(), firstName: z.string().min(1), lastName: z.string().min(1),
-  email: z.email(), role: roleSchema, enabled: z.boolean(), branchId: z.uuid().nullable(),
+  email: z.email(), role: roleSchema, enabled: z.boolean(), branchId: z.uuid().nullable(), branchName: z.string().nullish(), branchType: z.string().nullish(),
   hasProfileImage: z.boolean().optional(),
 });
 export const profileSchema = z.object({ user: userSchema, permissions: z.array(z.string()) });

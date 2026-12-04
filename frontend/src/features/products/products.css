@@ -277,3 +277,12 @@
 @media(max-width:650px) { .kp-label-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .kp-print-format { margin-left:0; } }
 @media(max-width:420px) { .kp-label-grid { grid-template-columns:1fr; } }
 @media print { .kp-label-print.kp-print-ticket { grid-template-columns:1fr; } .kp-label-print .kp-label-title { margin-bottom:10px; } }
+
+/* Keep list thumbnails inside their grid column; card aspect ratio applies only in grid view. */
+.kp-product-listing .kp-products-list .kp-list-picture{min-width:0;overflow:hidden}
+.kp-product-listing .kp-products-list .kp-card-body{min-width:0}
+@media(min-width:600px){
+ .kp-product-listing .kp-products-list .kp-list-product{grid-template-columns:minmax(150px,200px) minmax(0,1fr)}
+ .kp-product-listing .kp-products-list .kp-list-picture .kp-picture{position:relative;width:100%;height:100%;aspect-ratio:auto;min-width:0}
+ .kp-product-listing .kp-products-list .kp-list-picture .kp-picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+}

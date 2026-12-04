@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {customerLabels,customerAmounts} from '../src/features/reports/customers/model.ts';
+test('customers with identical names keep distinct document or ID labels',()=>{const rows=customerLabels([{id:'aaaa1111',name:'Ana',document:'11111111'},{id:'bbbb2222',name:'Ana',document:null},{id:'cccc3333',name:'Luis',document:null}]);assert.deepEqual(rows.map(c=>c.label),['Ana · 11111111','Ana · bbbb2222','Luis']);});
+test('amount donut includes the rest of customers to keep exact report totals',()=>{const rows=customerAmounts({totals:{amount:200},topAmount:[{id:'a',name:'Ana',document:null,amount:120},{id:'b',name:'Luis',document:null,amount:30}]});assert.equal(rows.at(-1).label,'Otros clientes');assert.equal(rows.at(-1).value,50);assert.equal(rows.reduce((sum,c)=>sum+c.value,0),200);});
+
+test("duplicate legacy documents still produce distinct chart labels",()=>{const rows=customerLabels([{id:"a",name:"Ana",document:"11111111"},{id:"b",name:"Ana",document:"11111111"}]);assert.equal(new Set(rows.map(c=>c.label)).size,2);});

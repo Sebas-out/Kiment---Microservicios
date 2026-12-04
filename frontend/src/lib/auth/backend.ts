@@ -45,6 +45,12 @@ export async function getProfile(accessToken: string) {
   const data = await authRequest("me", { headers: { Authorization: `Bearer ${accessToken}` } });
   const profile = parseResponse(accountProfileSchema, data);
   if (!profile.user.enabled) throw new AuthError(401, "Tu sesión ha expirado. Inicia sesión de nuevo.");
+  if(profile.user.branchId){
+    try{
+      const response=await backendFetch("branches/directory?branchId="+profile.user.branchId+"&size=1",{headers:{Authorization:"Bearer "+accessToken}});
+      if(response.ok){const data=await response.json();const branch=data.content?.find((b:{id:string})=>b.id===profile.user.branchId);if(branch){profile.user.branchName=branch.name;profile.user.branchType=branch.branchType;}}
+    }catch{/* Presentation only: keep the authenticated assignment if directory is unavailable. */}
+  }
   return profile;
 }
 export function parseResponse<T>(schema: z.ZodType<T>, data: unknown): T {
